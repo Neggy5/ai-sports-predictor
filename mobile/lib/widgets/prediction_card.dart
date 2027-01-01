@@ -3,8 +3,9 @@ import '../services/api_service.dart';
 
 class PredictionCard extends StatelessWidget {
   final Prediction prediction;
+  final VoidCallback? onTap;
 
-  const PredictionCard({super.key, required this.prediction});
+  const PredictionCard({super.key, required this.prediction, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +19,10 @@ class PredictionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withOpacity(0.06)),
       ),
-      child: Column(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
         children: [
           // Status bar
           Container(
@@ -144,10 +148,82 @@ class PredictionCard extends StatelessWidget {
                     ),
                   ],
                 ),
+
+                // Markets row (handicap + total)
+                if (prediction.spreadPick != null || prediction.totalPick != null) ...[
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      if (prediction.spreadPick != null)
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF172554),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFF1D4ED8).withOpacity(0.4)),
+                            ),
+                            child: Column(
+                              children: [
+                                const Text('HANDICAP',
+                                    style: TextStyle(fontSize: 10, color: Colors.white38, letterSpacing: 1)),
+                                const SizedBox(height: 2),
+                                Text(prediction.spreadPick!,
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF93C5FD))),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (prediction.spreadPick != null && prediction.totalPick != null)
+                        const SizedBox(width: 8),
+                      if (prediction.totalPick != null)
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: prediction.totalPick == 'OVER'
+                                  ? const Color(0xFF052E16)
+                                  : const Color(0xFF450A0A),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              children: [
+                                Text('TOTAL ${prediction.totalLine}',
+                                    style: const TextStyle(fontSize: 10, color: Colors.white38, letterSpacing: 1)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${prediction.totalPick} ${prediction.totalLine} • proj ${prediction.projectedTotal.toStringAsFixed(1)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: prediction.totalPick == 'OVER'
+                                        ? const Color(0xFF4ADE80)
+                                        : const Color(0xFFF87171),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                if (onTap != null) ...[
+                  const SizedBox(height: 8),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.touch_app_rounded, size: 13, color: Colors.white30),
+                      SizedBox(width: 4),
+                      Text('Tap for player props', style: TextStyle(fontSize: 11, color: Colors.white30)),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
         ],
+      ),
       ),
     );
   }
